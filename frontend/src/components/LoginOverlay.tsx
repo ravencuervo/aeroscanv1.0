@@ -123,12 +123,12 @@ export const LoginOverlay: React.FC<LoginOverlayProps> = ({ onLoginSuccess }) =>
           <form className="login-form" onSubmit={handleSubmit}>
             <div className="login-field">
               <label htmlFor="login-username">
-                <i className="bi bi-person-fill" style={{ color: 'inherit' }}></i> Usuario
+                <i className="bi bi-person-fill" style={{ color: 'inherit' }}></i> Correo o usuario
               </label>
               <input
                 id="login-username"
                 type="text"
-                placeholder="Nombre de usuario"
+                placeholder="correo@ejemplo.com o usuario local"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
@@ -161,6 +161,10 @@ export const LoginOverlay: React.FC<LoginOverlayProps> = ({ onLoginSuccess }) =>
                 </>
               )}
             </button>
+            <p style={{ fontSize: '0.72rem', opacity: 0.7, margin: '6px 0 0', lineHeight: 1.4 }}>
+              Con un <strong>correo</strong> entras con tu cuenta de AeroScan (requiere internet).
+              Con un <strong>nombre de usuario</strong> (p. ej. admin) usas un acceso de prueba local, sin conexión.
+            </p>
           </form>
 
           <div className="login-divider">
@@ -173,7 +177,7 @@ export const LoginOverlay: React.FC<LoginOverlayProps> = ({ onLoginSuccess }) =>
               type="button"
               className="login-register-btn"
               onClick={async () => {
-                const registerUrl = 'https://aeroscan.unap.edu.pe/registro';
+                const registerUrl = 'https://aeroscan-landing.vercel.app/registro';
                 try {
                   await fetch('/api/system/open-browser', {
                     method: 'POST',
