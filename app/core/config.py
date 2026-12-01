@@ -56,5 +56,9 @@ GOOD_RSSI = -65  # dBm
 EXCELLENT_RSSI = -50  # dBm
 
 # External Registration & License Portal URL
-REGISTRATION_URL = "https://aeroscan.unap.edu.pe/registro"
+REGISTRATION_URL = "https://aeroscan-landing.vercel.app/registro"
+
+# Supabase Auth (clave pública/publishable, la misma que usa la landing)
+SUPABASE_URL = "https://wxbbmdkbrdpbfmsxnhxh.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_ax5lkV8Z2PF2gRe5gxaspg_VDFFg5oa"
 

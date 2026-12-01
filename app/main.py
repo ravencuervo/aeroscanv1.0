@@ -20,6 +20,7 @@ from app.core.config import (
     APP_VERSION, APP_BUILD, APP_NAME, APP_ORGANIZATION
 )
 from app.core.database import init_database, DatabaseManager
+from app.core.supabase_auth import authenticate_with_supabase
 from app.core.wsl_manager import WSLManager
 from app.capture.hal import ScannedAP, BaseCaptureEngine, channel_to_frequency, rssi_to_quality, lookup_vendor
 from app.capture import create_capture_engine
@@ -238,7 +239,21 @@ async def serve_favicon_svg():
 # Authentication Endpoints
 @app.post("/api/auth/login")
 async def login(req: LoginRequest):
-    user = DatabaseManager.authenticate_user(req.username, req.password)
+    user = None
+    # 1) Cuenta real de AeroScan (Supabase) si lo ingresado es un correo
+    if "@" in req.username:
+        sb_user = await asyncio.to_thread(authenticate_with_supabase, req.username, req.password)
+        if sb_user:
+            user = DatabaseManager.get_or_create_supabase_user(
+                sb_user["id"], sb_user["email"], sb_user["full_name"]
+            )
+            if user:
+                user["auth_source"] = "supabase"
+    # 2) Login local (admin/auditor y usuarios de la base SQLite)
+    if not user:
+        user = DatabaseManager.authenticate_user(req.username, req.password)
+        if user:
+            user["auth_source"] = "local"
     if not user:
         raise HTTPException(status_code=401, detail="Usuario o contraseña incorrectos")
     import secrets
