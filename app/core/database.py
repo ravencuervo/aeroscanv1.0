@@ -31,8 +31,7 @@ def init_database() -> None:
                     salt TEXT NOT NULL,
                     full_name TEXT NOT NULL,
                     role TEXT DEFAULT 'ingeniero',
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    supabase_id TEXT
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 );
 
                 CREATE TABLE IF NOT EXISTS sessions (
@@ -109,14 +108,6 @@ def init_database() -> None:
             except sqlite3.OperationalError:
                 pass
 
-            # Ensure supabase_id column exists (SQLite can't ADD a UNIQUE column,
-            # so uniqueness is enforced with a separate index; NULLs stay allowed)
-            try:
-                conn.execute("ALTER TABLE users ADD COLUMN supabase_id TEXT;")
-            except sqlite3.OperationalError:
-                pass
-            conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_supabase_id ON users(supabase_id);")
-
             # Seed default users if table is empty
             cursor = conn.execute("SELECT COUNT(*) FROM users")
             if cursor.fetchone()[0] == 0:
@@ -174,38 +165,6 @@ class DatabaseManager:
                 del user_data["salt"]
                 return user_data
             return None
-        finally:
-            conn.close()
-
-    @staticmethod
-    def get_or_create_supabase_user(supabase_id: str, email: str, full_name: str) -> Optional[Dict[str, Any]]:
-        """Return the local mirror row for a Supabase account, creating it on first login.
-        The stored password is a discarded random secret, so the row can never log in locally.
-        Returns None if the email is already taken by an unlinked local user."""
-        username = email.strip().lower()
-        cols = "id, username, full_name, role, created_at, supabase_id"
-        conn = get_db_connection()
-        try:
-            row = conn.execute(f"SELECT {cols} FROM users WHERE supabase_id = ?", (supabase_id,)).fetchone()
-            if row:
-                return dict(row)
-            pwd_hash, salt = DatabaseManager.hash_password(secrets.token_urlsafe(32))
-            try:
-                with conn:
-                    conn.execute(
-                        "INSERT INTO users (username, password_hash, salt, full_name, role, supabase_id) "
-                        "VALUES (?, ?, ?, ?, 'operador', ?)",
-                        (username, pwd_hash, salt, full_name or username, supabase_id),
-                    )
-            except sqlite3.IntegrityError:
-                # Either a concurrent first login already created it, or the username
-                # belongs to an existing local account that must not be hijacked.
-                pass
-            row = conn.execute(f"SELECT {cols} FROM users WHERE supabase_id = ?", (supabase_id,)).fetchone()
-            if not row:
-                logger.warning(f"Supabase login for '{username}' not linked: username already used by a local account")
-                return None
-            return dict(row)
         finally:
             conn.close()
 
