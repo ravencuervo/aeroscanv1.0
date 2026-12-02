@@ -10,6 +10,7 @@ interface LoginOverlayProps {
 export const LoginOverlay: React.FC<LoginOverlayProps> = ({ onLoginSuccess }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -106,53 +107,11 @@ export const LoginOverlay: React.FC<LoginOverlayProps> = ({ onLoginSuccess }) =>
                   v1.0.0
                 </span>
               </div>
-              <p>Auditoría Espectral • FIEI UNA Puno</p>
             </div>
           </div>
 
           <div className="login-welcome-text">
             <h3>Iniciar Sesión</h3>
-          </div>
-
-          {/* Quick Credential Hint */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '8px 12px',
-              borderRadius: '8px',
-              backgroundColor: 'rgba(171, 133, 217, 0.08)',
-              border: '1px solid rgba(171, 133, 217, 0.25)',
-              marginBottom: '16px',
-              fontSize: '0.74rem',
-              color: '#9c80bd',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <i className="bi bi-info-circle-fill" style={{ color: '#ab85d9' }}></i>
-              <span>Operador: <strong style={{ color: '#ffffff' }}>admin</strong> / <strong style={{ color: '#ffffff' }}>admin123</strong></span>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setUsername('admin');
-                setPassword('admin123');
-              }}
-              style={{
-                background: 'rgba(171, 133, 217, 0.15)',
-                border: '1px solid rgba(171, 133, 217, 0.4)',
-                color: '#ab85d9',
-                borderRadius: '4px',
-                padding: '2px 8px',
-                fontSize: '0.68rem',
-                cursor: 'pointer',
-                fontWeight: 600,
-              }}
-              title="Autocompletar credenciales por defecto"
-            >
-              Autocompletar
-            </button>
           </div>
 
           {error && (
@@ -165,12 +124,12 @@ export const LoginOverlay: React.FC<LoginOverlayProps> = ({ onLoginSuccess }) =>
           <form className="login-form" onSubmit={handleSubmit}>
             <div className="login-field">
               <label htmlFor="login-username">
-                <i className="bi bi-person-fill" style={{ color: 'inherit' }}></i> Usuario
+                <i className="bi bi-person-fill" style={{ color: 'inherit' }}></i> Correo o Usuario
               </label>
               <input
                 id="login-username"
                 type="text"
-                placeholder="Nombre de usuario"
+                placeholder="correo@ejemplo.com o usuario"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
@@ -182,14 +141,38 @@ export const LoginOverlay: React.FC<LoginOverlayProps> = ({ onLoginSuccess }) =>
               <label htmlFor="login-password">
                 <i className="bi bi-shield-lock-fill" style={{ color: 'inherit' }}></i> Contraseña
               </label>
-              <input
-                id="login-password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  style={{ width: '100%', paddingRight: '42px' }}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                  title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                  style={{
+                    position: 'absolute',
+                    right: '10px',
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#9c80bd',
+                    cursor: 'pointer',
+                    padding: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '1rem',
+                  }}
+                >
+                  <i className={`bi ${showPassword ? 'bi-eye-slash-fill' : 'bi-eye-fill'}`}></i>
+                </button>
+              </div>
             </div>
 
             <button type="submit" className="login-btn" disabled={loading}>

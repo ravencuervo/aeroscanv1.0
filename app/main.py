@@ -17,7 +17,8 @@ from pydantic import BaseModel
 
 from app.core.config import (
     SERVER_HOST, SERVER_PORT, REPORTS_DIR, BASE_DIR, DATA_DIR, DB_PATH, REGISTRATION_URL,
-    APP_VERSION, APP_BUILD, APP_NAME, APP_ORGANIZATION
+    APP_VERSION, APP_BUILD, APP_NAME, APP_ORGANIZATION,
+    SUPABASE_URL, SUPABASE_ANON_KEY
 )
 from app.core.database import init_database, DatabaseManager
 from app.core.wsl_manager import WSLManager
@@ -238,10 +239,47 @@ async def serve_favicon_svg():
 # Authentication Endpoints
 @app.post("/api/auth/login")
 async def login(req: LoginRequest):
-    user = DatabaseManager.authenticate_user(req.username, req.password)
+    import secrets
+    import requests as http_requests
+
+    user = None
+    username_clean = req.username.strip()
+
+    # 1. Authenticate against Supabase Auth (if configured)
+    if SUPABASE_URL and SUPABASE_ANON_KEY and "@" in username_clean:
+        try:
+            resp = http_requests.post(
+                f"{SUPABASE_URL}/auth/v1/token?grant_type=password",
+                headers={
+                    "apikey": SUPABASE_ANON_KEY,
+                    "Content-Type": "application/json",
+                },
+                json={"email": username_clean, "password": req.password},
+                timeout=8,
+            )
+            if resp.status_code == 200:
+                sb_data = resp.json()
+                sb_user = sb_data.get("user", {})
+                meta = sb_user.get("user_metadata") or {}
+                email = sb_user.get("email", username_clean)
+                full_name = meta.get("full_name") or meta.get("nombre") or email.split("@")[0]
+                user = {
+                    "id": sb_user.get("id", 1),
+                    "username": email,
+                    "full_name": full_name,
+                    "role": meta.get("role", "operador"),
+                    "auth_provider": "supabase",
+                }
+        except Exception as exc:
+            logger.warning(f"Supabase auth request failed: {exc}")
+
+    # 2. Fallback to local SQLite users (admin / auditor)
+    if not user:
+        user = DatabaseManager.authenticate_user(username_clean, req.password)
+
     if not user:
         raise HTTPException(status_code=401, detail="Usuario o contraseña incorrectos")
-    import secrets
+
     token = secrets.token_urlsafe(32)
     ACTIVE_TOKENS[token] = user
     return {"token": token, "user": user}

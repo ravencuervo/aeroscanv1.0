@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 
@@ -57,4 +58,17 @@ EXCELLENT_RSSI = -50  # dBm
 
 # External Registration & License Portal URL
 REGISTRATION_URL = "https://aeroscan.unap.edu.pe/registro"
+
+# Load .env file if present (for Supabase credentials, etc.)
+_env_file = BASE_DIR / ".env"
+if _env_file.exists():
+    for _line in _env_file.read_text(encoding="utf-8").splitlines():
+        _line = _line.strip()
+        if _line and not _line.startswith("#") and "=" in _line:
+            _k, _v = _line.split("=", 1)
+            os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
+# Supabase Auth configuration (matching aeroscan-landing)
+SUPABASE_URL = os.getenv("SUPABASE_URL", os.getenv("VITE_SUPABASE_URL", "")).rstrip("/")
+SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", os.getenv("VITE_SUPABASE_ANON_KEY", ""))
 
