@@ -1,36 +1,27 @@
 import React, { useEffect, useRef } from 'react';
 import type { ScannedAP } from '../types/spectrum';
 import './Spectrum2D.css';
+import { SERIES, colorSerie } from '../paletaDatos';
 
 interface Spectrum2DProps {
   accessPoints: ScannedAP[];
   band: '2.4ghz' | '5ghz';
 }
 
-const NETWORK_COLORS = [
-  '#865db1', // color5
-  '#a879e6', // light lavender
-  '#6f489a', // color4
-  '#c49cf5', // bright lilac
-  '#ffffff', // color6 (white)
-  '#b388eb', // soft purple
-  '#e0c7ff', // pastel purple
-  '#9d6ad9', // amethyst
-  '#d7bbfb', // pale violet
-  '#583383', // color3
-];
+// Cada red conserva su color mientras dure la sesión (el color sigue a la red,
+// no a su posición en la lista). Las 5 primeras redes detectadas reciben un color
+// de la paleta de datos; las demás se dibujan en neutro y se reconocen por su etiqueta.
+// Antes había 10 violetas casi idénticos y las curvas no se distinguían.
+const slotPorRed = new Map<string, number>();
 
 function getNetworkColor(index: number, bssid: string): string {
-  if (bssid) {
-    let hash = 0;
-    for (let i = 0; i < bssid.length; i++) {
-      hash = (hash << 5) - hash + bssid.charCodeAt(i);
-      hash |= 0;
-    }
-    const idx = Math.abs(hash) % NETWORK_COLORS.length;
-    return NETWORK_COLORS[idx];
+  const clave = bssid || `sin-bssid-${index}`;
+  if (!slotPorRed.has(clave)) {
+    const usados = new Set(slotPorRed.values());
+    const libre = SERIES.findIndex((_, i) => !usados.has(i));
+    slotPorRed.set(clave, libre); // -1 = sin color propio
   }
-  return NETWORK_COLORS[index % NETWORK_COLORS.length];
+  return colorSerie(slotPorRed.get(clave) ?? -1);
 }
 
 const CH_FREQS_24: Record<number, number> = {

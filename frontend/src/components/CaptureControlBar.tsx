@@ -166,8 +166,8 @@ export const CaptureControlBar: React.FC<CaptureControlBarProps> = ({
             <div className="adapter-item-val">
               {!isCapturing ? (
                 <>
-                  <i className="bi bi-pause-circle-fill" style={{ color: '#f59e0b' }}></i>
-                  <span style={{ color: '#f59e0b', fontWeight: 600 }}>Captura Detenida (Modo Standby)</span>
+                  <i className="bi bi-pause-circle-fill" style={{ color: '#fbbf24' }}></i>
+                  <span style={{ color: '#fbbf24', fontWeight: 600 }}>Captura Detenida (Modo Standby)</span>
                 </>
               ) : selectedAdapter === 'ALL' ? (
                 <>
@@ -237,11 +237,6 @@ export const CaptureControlBar: React.FC<CaptureControlBarProps> = ({
             <span className="band-pill-dot"></span>
             5 GHz: {band5 ? 'ACTIVO' : 'INACTIVO'}
           </button>
-
-          <div className="band-pill inactive">
-            <span className="band-pill-dot" style={{ backgroundColor: '#64748b' }}></span>
-            6 GHz (WiFi 6E): INACTIVO
-          </div>
 
           <div className="dwell-time-box">
             <span>DWELL TIME:</span>

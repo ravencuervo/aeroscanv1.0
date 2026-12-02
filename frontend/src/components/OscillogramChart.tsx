@@ -3,6 +3,7 @@ import type { ScannedAP } from '../types/spectrum';
 import { Spectrum2D } from './Spectrum2D';
 import { Spectrum3D } from './Spectrum3D';
 import './OscillogramChart.css';
+import { colorSerie } from '../paletaDatos';
 
 interface OscillogramChartProps {
   accessPoints: ScannedAP[];
@@ -23,7 +24,6 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
   const [selectedMetric, setSelectedMetric] = useState('RSSI (dBm)');
   const [selectedSSID, setSelectedSSID] = useState('Todas');
   const [windowRange, setWindowRange] = useState('5 min');
-  const [sampleRate, setSampleRate] = useState('500 ms');
   const [band2D, setBand2D] = useState<'2.4ghz' | '5ghz'>('2.4ghz');
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -31,7 +31,6 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
   const accessPointsRef = useRef(accessPoints);
   accessPointsRef.current = accessPoints;
 
-  const phaseRef = useRef<number>(0);
   const smoothVal1Ref = useRef<number>(-90);
   const smoothVal2Ref = useRef<number>(-90);
 
@@ -133,22 +132,6 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
     }
   };
 
-  // Sample Rate animation speed & FFT resolution text
-  const getSampleRateProps = (rate: string) => {
-    switch (rate) {
-      case '100 ms':
-        return { phaseDelta: 0.075, fftLabel: 'FFT RESOLUTION: 0.05 dBm (10 Hz High-Speed)' };
-      case '250 ms':
-        return { phaseDelta: 0.055, fftLabel: 'FFT RESOLUTION: 0.08 dBm (4 Hz Fast)' };
-      case '1000 ms':
-        return { phaseDelta: 0.02, fftLabel: 'FFT RESOLUTION: 0.2 dBm (1 Hz Standard)' };
-      case '2000 ms':
-        return { phaseDelta: 0.012, fftLabel: 'FFT RESOLUTION: 0.5 dBm (0.5 Hz Low-Power)' };
-      case '500 ms':
-      default:
-        return { phaseDelta: 0.035, fftLabel: 'FFT RESOLUTION: 0.1 dBm (2 Hz Normal)' };
-    }
-  };
 
   // Convert raw RSSI to selected metric value
   const metricConverter = (rssi: number) => {
@@ -213,16 +196,11 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
     if (!ctx) return;
 
     let animId: number;
-    const { phaseDelta } = getSampleRateProps(sampleRate);
     const metricScale = getMetricScale();
     const timeTicks = getTimeTicks(windowRange);
     const windowMs = getWindowDurationMs(windowRange);
 
     const render = () => {
-      if (isCapturing) {
-        phaseRef.current += phaseDelta;
-      }
-      const phase = phaseRef.current;
 
       const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
@@ -267,12 +245,12 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
         ctx.stroke();
 
         // Left axis label
-        ctx.fillStyle = '#9c80bd';
+        ctx.fillStyle = '#b8a2d4';
         ctx.textAlign = 'right';
         ctx.fillText(`${lvl} ${metricScale.unit}`, padLeft - 6 * dpr, y + 3 * dpr);
 
         // Right axis label
-        ctx.fillStyle = '#6b4f8c';
+        ctx.fillStyle = '#6f489a';
         ctx.textAlign = 'left';
         ctx.fillText(
           lvl === metricScale.levels[metricScale.levels.length - 1]
@@ -285,7 +263,7 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
 
       // 2. Sensitivity / Threshold Line
       const threshY = valToY(metricScale.thresh);
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.7)';
+      ctx.strokeStyle = 'rgba(248, 113, 113, 0.7)';
       ctx.lineWidth = 1.2 * dpr;
       ctx.setLineDash([5 * dpr, 4 * dpr]);
       ctx.beginPath();
@@ -303,7 +281,7 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
         ctx.lineTo(x, padTop + plotH);
         ctx.stroke();
 
-        ctx.fillStyle = idx === timeTicks.length - 1 ? '#38bdf8' : '#9c80bd';
+        ctx.fillStyle = idx === timeTicks.length - 1 ? '#ab85d9' : '#b8a2d4';
         ctx.font = `${8 * dpr}px 'JetBrains Mono', monospace`;
         ctx.textAlign = 'center';
         ctx.fillText(tick, x, h - padBottom + 16 * dpr);
@@ -330,18 +308,33 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
         const target2 = secondaryAp ? metricConverter(secondaryAp.rssi) : metricScale.min + 2;
         smoothVal2Ref.current += (target2 - smoothVal2Ref.current) * 0.08;
 
-        const drawWave = (color: string, baseVal: number, freq: number, phaseShift: number) => {
+        // Traza las lecturas REALES de una red dentro de la ventana de tiempo.
+        // Antes se dibujaba una onda seno alrededor del valor actual (±15 dBm inventados).
+        const drawWave = (color: string, bssid: string | null, valorActual: number) => {
+          const inicio = Date.now() - windowMs;
+          const pts = bssid
+            ? historyBufferRef.current.filter((p) => p.bssid === bssid && p.time >= inicio)
+            : [];
           ctx.beginPath();
-          const step = 4;
-          for (let px = 0; px <= plotW; px += step) {
-            const tNorm = px / plotW;
-            const osc =
-              Math.sin(tNorm * freq + phase + phaseShift) * (selectedMetric === 'SNR (dB)' ? 5 : 10) +
-              Math.cos(tNorm * (freq * 0.5) - phase) * (selectedMetric === 'SNR (dB)' ? 2.5 : 5);
-            const val = baseVal + osc * (1 - tNorm * 0.2);
-            const py = valToY(val);
-            if (px === 0) ctx.moveTo(padLeft + px, py);
-            else ctx.lineTo(padLeft + px, py);
+          let primeraX = padLeft;
+          let ultimaX = padLeft + plotW;
+          if (pts.length < 2) {
+            // Con una sola lectura todavía no hay tendencia: línea plana en el valor actual
+            const py = valToY(valorActual);
+            ctx.moveTo(padLeft, py);
+            ctx.lineTo(padLeft + plotW, py);
+          } else {
+            pts.forEach((pt, i) => {
+              const px = padLeft + Math.max(0, Math.min(1, (pt.time - inicio) / windowMs)) * plotW;
+              const py = valToY(metricConverter(pt.rssi));
+              if (i === 0) {
+                ctx.moveTo(px, py);
+                primeraX = px;
+              } else {
+                ctx.lineTo(px, py);
+              }
+              ultimaX = px;
+            });
           }
 
           ctx.strokeStyle = color;
@@ -349,8 +342,8 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
           ctx.stroke();
 
           // Soft gradient glow below curve
-          ctx.lineTo(padLeft + plotW, padTop + plotH);
-          ctx.lineTo(padLeft, padTop + plotH);
+          ctx.lineTo(ultimaX, padTop + plotH);
+          ctx.lineTo(primeraX, padTop + plotH);
           ctx.closePath();
           const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
           grad.addColorStop(0, color + '44');
@@ -360,20 +353,20 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
         };
 
         if (secondaryAp) {
-          // Secondary Wave (Purple #865db1)
-          drawWave('#865db1', smoothVal2Ref.current, 6, 2.5);
+          // Segunda red con más señal (serie 2 de la paleta de datos)
+          drawWave(colorSerie(1), secondaryAp.bssid, smoothVal2Ref.current);
 
           const pin2X = padLeft + plotW * 0.72;
           const pin2Y = valToY(smoothVal2Ref.current);
-          ctx.fillStyle = '#1e053e';
-          ctx.strokeStyle = '#865db1';
+          ctx.fillStyle = '#1f0640';
+          ctx.strokeStyle = colorSerie(1);
           ctx.lineWidth = 1.5 * dpr;
           ctx.beginPath();
           ctx.roundRect(pin2X - 60 * dpr, pin2Y - 26 * dpr, 120 * dpr, 20 * dpr, 4 * dpr);
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = '#865db1';
+          ctx.fillStyle = '#ffffff';
           ctx.font = `bold ${8.5 * dpr}px 'JetBrains Mono', monospace`;
           ctx.textAlign = 'center';
           ctx.fillText(
@@ -384,20 +377,20 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
         }
 
         if (primaryAp) {
-          // Primary Wave (Cyan #38bdf8)
-          drawWave('#38bdf8', smoothVal1Ref.current, 4.5, 0);
+          // Red con más señal (serie 1 de la paleta de datos)
+          drawWave(colorSerie(0), primaryAp.bssid, smoothVal1Ref.current);
 
           const pin1X = padLeft + plotW * 0.28;
           const pin1Y = valToY(smoothVal1Ref.current);
-          ctx.fillStyle = '#1e053e';
-          ctx.strokeStyle = '#38bdf8';
+          ctx.fillStyle = '#1f0640';
+          ctx.strokeStyle = colorSerie(0);
           ctx.lineWidth = 1.5 * dpr;
           ctx.beginPath();
           ctx.roundRect(pin1X - 65 * dpr, pin1Y - 26 * dpr, 130 * dpr, 20 * dpr, 4 * dpr);
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = '#38bdf8';
+          ctx.fillStyle = '#ffffff';
           ctx.font = `bold ${8.5 * dpr}px 'JetBrains Mono', monospace`;
           ctx.textAlign = 'center';
           ctx.fillText(
@@ -406,8 +399,8 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
             pin1Y - 13 * dpr
           );
         } else {
-          drawWave('#6f489a', metricScale.min + 6, 3, 0);
-          ctx.fillStyle = '#9c80bd';
+          drawWave('#6f489a', null, metricScale.min + 6);
+          ctx.fillStyle = '#b8a2d4';
           ctx.font = `${9 * dpr}px 'JetBrains Mono', monospace`;
           ctx.textAlign = 'center';
           ctx.fillText(
@@ -440,34 +433,26 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
           seriesMap.get(key)!.push(p);
         });
 
-        // If buffer is fresh, synthesize recent historical jitter points for visual richness
-        if (seriesMap.size === 0 && matchedAps.length > 0) {
-          matchedAps.slice(0, selectedSSID === 'Todas' ? 3 : 1).forEach((ap, sIdx) => {
-            const key = ap.ssid;
-            const synth: HistoricalPoint[] = [];
-            const steps = 14;
-            for (let i = steps; i >= 0; i--) {
-              const t = now - (i / steps) * windowMs;
-              const jitter = Math.sin(i * 1.2 + sIdx) * 3 + (Math.random() - 0.5) * 2;
-              synth.push({
-                time: t,
-                ssid: ap.ssid,
-                bssid: ap.bssid,
-                rssi: Math.min(-35, Math.max(-95, ap.rssi + jitter)),
-                channel: ap.channel,
-                band: ap.band,
-              });
-            }
-            seriesMap.set(key, synth);
-          });
+        // Sin lecturas en la ventana: se avisa en lugar de inventar puntos
+        if (seriesMap.size === 0) {
+          ctx.fillStyle = '#b8a2d4';
+          ctx.font = `${9 * dpr}px 'JetBrains Mono', monospace`;
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            isCapturing
+              ? 'Reuniendo lecturas: el historial aparecerá en unos segundos...'
+              : 'Sin lecturas en esta ventana. Inicie la captura para registrar historial.',
+            padLeft + plotW / 2,
+            padTop + plotH / 2
+          );
         }
 
-        const colors = ['#38bdf8', '#865db1', '#10b981', '#f59e0b', '#ec4899'];
+        // Colores en orden fijo: 5 primeras series con color, el resto en neutro
         let colorIdx = 0;
 
         seriesMap.forEach((pts, ssidKey) => {
           if (pts.length === 0) return;
-          const color = colors[colorIdx % colors.length];
+          const color = colorSerie(colorIdx);
           colorIdx++;
 
           ctx.beginPath();
@@ -516,7 +501,7 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
 
             // Floating value label at edge
             const tagText = `${ssidKey.length > 9 ? ssidKey.slice(0, 8) + '..' : ssidKey}: ${Math.round(lastVal)}`;
-            ctx.fillStyle = '#1e053e';
+            ctx.fillStyle = '#1f0640';
             ctx.strokeStyle = color;
             ctx.lineWidth = 1.2 * dpr;
             ctx.beginPath();
@@ -524,7 +509,7 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
             ctx.fill();
             ctx.stroke();
 
-            ctx.fillStyle = color;
+            ctx.fillStyle = '#ffffff';
             ctx.font = `bold ${7.5 * dpr}px 'JetBrains Mono', monospace`;
             ctx.textAlign = 'center';
             ctx.fillText(tagText, lastX - 44 * dpr, lastY - 9 * dpr);
@@ -540,7 +525,7 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
     return () => {
       cancelAnimationFrame(animId);
     };
-  }, [viewMode, selectedMetric, selectedSSID, windowRange, sampleRate, isCapturing]);
+  }, [viewMode, selectedMetric, selectedSSID, windowRange, isCapturing]);
 
   // Compute live statistics for summary badge
   const historyStats = useMemo(() => {
@@ -549,22 +534,20 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
       matchedAps = matchedAps.filter((a) => a.ssid === selectedSSID);
     }
     if (matchedAps.length === 0) {
-      return { max: -90, min: -95, avg: -92, stability: '98.5%' };
+      return { max: '—', min: '—', avg: '—', redes: '0' };
     }
     const vals = matchedAps.map((a) => a.rssi);
     const max = Math.max(...vals);
     const min = Math.min(...vals);
     const avg = vals.reduce((s, v) => s + v, 0) / vals.length;
-    const stability = Math.max(80, Math.min(99.8, 100 - (max - min) * 1.5)).toFixed(1) + '%';
     return {
       max: `${Math.round(metricConverter(max))} ${getMetricScale().unit}`,
       min: `${Math.round(metricConverter(min))} ${getMetricScale().unit}`,
       avg: `${Math.round(metricConverter(avg))} ${getMetricScale().unit}`,
-      stability,
+      redes: String(vals.length),
     };
   }, [accessPoints, selectedSSID, selectedMetric]);
 
-  const { fftLabel } = getSampleRateProps(sampleRate);
   const metricScale = getMetricScale();
 
   return (
@@ -576,7 +559,7 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
           <span className="oscillogram-title-txt">
             Oscilograma Temporal de Densidad de Señal
           </span>
-          <span className="oscillogram-fft-res">{fftLabel}</span>
+          <span className="oscillogram-fft-res">Lectura de redes cada 1,5 s</span>
         </div>
 
         <div className="oscillogram-view-tabs">
@@ -663,23 +646,6 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
           </select>
         </div>
 
-        {/* Sample Rate Interval */}
-        <div className="filter-select-item">
-          <span className="filter-select-label">INTERVALO DE MUESTREO</span>
-          <select
-            className="filter-select-input"
-            value={sampleRate}
-            onChange={(e) => setSampleRate(e.target.value)}
-            title="Velocidad de refresco y resolución FFT"
-          >
-            <option value="100 ms">100 ms (10 Hz Alta Resolución)</option>
-            <option value="250 ms">250 ms (4 Hz Rápido)</option>
-            <option value="500 ms">500 ms (2 Hz Normal)</option>
-            <option value="1000 ms">1000 ms (1 Hz Estándar)</option>
-            <option value="2000 ms">2000 ms (0.5 Hz Bajo Consumo)</option>
-          </select>
-        </div>
-
         {/* 2D Band Switcher (only shown when 2D mode is active) */}
         {viewMode === 'spectrum2d' && (
           <div className="filter-select-item" style={{ marginLeft: 'auto' }}>
@@ -713,7 +679,7 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
               <div className="history-stats-overlay">
                 <div className="history-stat-box">
                   <span className="history-stat-lbl">MÁXIMO</span>
-                  <span className="history-stat-val" style={{ color: '#38bdf8' }}>{historyStats.max}</span>
+                  <span className="history-stat-val" style={{ color: '#ab85d9' }}>{historyStats.max}</span>
                 </div>
                 <div className="history-stat-box">
                   <span className="history-stat-lbl">PROMEDIO</span>
@@ -721,11 +687,11 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
                 </div>
                 <div className="history-stat-box">
                   <span className="history-stat-lbl">MÍNIMO</span>
-                  <span className="history-stat-val" style={{ color: '#9c80bd' }}>{historyStats.min}</span>
+                  <span className="history-stat-val" style={{ color: '#b8a2d4' }}>{historyStats.min}</span>
                 </div>
                 <div className="history-stat-box">
-                  <span className="history-stat-lbl">ESTABILIDAD</span>
-                  <span className="history-stat-val" style={{ color: '#10b981' }}>{historyStats.stability}</span>
+                  <span className="history-stat-lbl">REDES</span>
+                  <span className="history-stat-val" style={{ color: '#ffffff' }}>{historyStats.redes}</span>
                 </div>
               </div>
             )}
@@ -745,30 +711,30 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
       <div className="oscillogram-footer">
         <div className="oscillogram-legend-items">
           <div className="legend-tag">
-            <span className="legend-line" style={{ backgroundColor: '#38bdf8' }}></span>
+            <span className="legend-line" style={{ backgroundColor: colorSerie(0) }}></span>
             <span>
               {selectedSSID !== 'Todas'
                 ? `Red Seleccionada: ${selectedSSID}`
                 : displayAps[0]
                 ? `Principal: ${displayAps[0].ssid} (Ch ${displayAps[0].channel})`
-                : 'Sensor Primario (Esperando trama...)'}
+                : 'Esperando lecturas...'}
             </span>
           </div>
 
           <div className="legend-tag">
-            <span className="legend-line" style={{ backgroundColor: '#865db1' }}></span>
+            <span className="legend-line" style={{ backgroundColor: colorSerie(1) }}></span>
             <span>
               {selectedSSID !== 'Todas'
-                ? (displayAps[1] ? `Canal Secundario: Ch ${displayAps[1].channel}` : 'Piso de Ruido Local')
+                ? (displayAps[1] ? `Canal Secundario: Ch ${displayAps[1].channel}` : 'Sin segunda lectura')
                 : displayAps[1]
                 ? `Secundario: ${displayAps[1].ssid} (Ch ${displayAps[1].channel})`
-                : 'Sensor Secundario (Esperando trama...)'}
+                : 'Esperando lecturas...'}
             </span>
           </div>
 
           <div className="legend-tag">
             <span className="legend-line-dashed"></span>
-            <span style={{ color: '#94a3b8' }}>{metricScale.threshLabel}</span>
+            <span style={{ color: '#b8a2d4' }}>{metricScale.threshLabel}</span>
           </div>
         </div>
 
@@ -779,7 +745,7 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
             ? `BARRIDO ESPECTRAL 2D (${band2D.toUpperCase()})`
             : viewMode === 'history'
             ? `REGISTRO TEMPORAL (${windowRange})`
-            : 'RECEPTORES HARDWARE REALES EN TIEMPO REAL'}
+            : 'LECTURAS EN TIEMPO REAL'}
         </span>
       </div>
     </div>

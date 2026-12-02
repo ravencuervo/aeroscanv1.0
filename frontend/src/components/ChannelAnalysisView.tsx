@@ -214,18 +214,18 @@ export const ChannelAnalysisView: React.FC<ChannelAnalysisViewProps> = ({ access
       levels.forEach((lvl) => {
         const norm = (lvl - -95) / (-30 - -95);
         const y = padTop + plotH * (1 - norm);
-        ctx.strokeStyle = lvl === -85 ? 'rgba(239, 68, 68, 0.4)' : 'rgba(88, 51, 131, 0.3)';
+        ctx.strokeStyle = lvl === -85 ? 'rgba(248, 113, 113, 0.4)' : 'rgba(88, 51, 131, 0.3)';
         ctx.beginPath();
         ctx.moveTo(padLeft, y);
         ctx.lineTo(w - padRight, y);
         ctx.stroke();
 
-        ctx.fillStyle = lvl === -85 ? '#fca5a5' : '#9c80bd';
+        ctx.fillStyle = lvl === -85 ? '#f87171' : '#b8a2d4';
         ctx.fillText(formatPwr(lvl), padLeft - 6 * dpr, y + 3 * dpr);
       });
 
       // Noise floor text
-      ctx.fillStyle = '#64748b';
+      ctx.fillStyle = '#b8a2d4';
       ctx.textAlign = 'right';
       const noiseText = isMw ? 'RUIDO DE PISO ~0.3 pW (-95 dBm)' : 'RUIDO DE PISO -95 dBm';
       ctx.fillText(noiseText, w - padRight, padTop + plotH - 6 * dpr);
@@ -326,14 +326,15 @@ export const ChannelAnalysisView: React.FC<ChannelAnalysisViewProps> = ({ access
         }
 
         if (st.opacity > 0.01) {
-          let strokeColor = '#06b6d4';
-          let fillColor = 'rgba(6, 182, 212, 0.2)';
+          // La ocupación del canal es un estado: verde = libre, ámbar = moderado, rojo = congestionado
+          let strokeColor = '#34d399';
+          let fillColor = 'rgba(52, 211, 153, 0.2)';
           if (st.count > 3) {
-            strokeColor = '#ef4444';
-            fillColor = 'rgba(239, 68, 68, 0.28)';
+            strokeColor = '#f87171';
+            fillColor = 'rgba(248, 113, 113, 0.28)';
           } else if (st.count > 1) {
-            strokeColor = '#865db1';
-            fillColor = 'rgba(134, 93, 177, 0.22)';
+            strokeColor = '#fbbf24';
+            fillColor = 'rgba(251, 191, 36, 0.22)';
           }
 
           ctx.save();
@@ -350,13 +351,13 @@ export const ChannelAnalysisView: React.FC<ChannelAnalysisViewProps> = ({ access
         for (let ch = 1; ch <= 13; ch++) {
           const x = padLeft + plotW * chRatio24(ch);
           const isStandard = ch === 1 || ch === 6 || ch === 11;
-          ctx.fillStyle = isStandard ? '#ffffff' : '#9c80bd';
+          ctx.fillStyle = isStandard ? '#ffffff' : '#b8a2d4';
           ctx.font = `${isStandard ? 'bold ' : ''}${7.5 * dpr}px 'JetBrains Mono', monospace`;
           ctx.textAlign = 'center';
           ctx.fillText(isStandard ? `CH ${ch}` : `${ch}`, x, h - padBottom + 14 * dpr);
 
           if (isStandard) {
-            ctx.fillStyle = '#64748b';
+            ctx.fillStyle = '#b8a2d4';
             ctx.font = `${6.5 * dpr}px 'JetBrains Mono', monospace`;
             const freq = ch === 1 ? '2412 MHz' : ch === 6 ? '2437 MHz' : '2462 MHz';
             ctx.fillText(freq, x, h - padBottom + 25 * dpr);
@@ -407,19 +408,19 @@ export const ChannelAnalysisView: React.FC<ChannelAnalysisViewProps> = ({ access
         const p1x = m.currentX;
         const p1y = m.currentY;
 
-        ctx.fillStyle = '#1e053e';
-        ctx.strokeStyle = '#06b6d4';
+        ctx.fillStyle = '#1f0640';
+        ctx.strokeStyle = '#ab85d9';
         ctx.lineWidth = 1.2 * dpr;
         ctx.beginPath();
         ctx.roundRect(p1x - 70 * dpr, p1y - 48 * dpr, 140 * dpr, 42 * dpr, 4 * dpr);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = '#06b6d4';
+        ctx.fillStyle = '#ab85d9';
         ctx.font = `bold ${8 * dpr}px 'JetBrains Mono', monospace`;
         ctx.textAlign = 'left';
         ctx.fillText(`● ${m.ssid}`, p1x - 64 * dpr, p1y - 34 * dpr);
-        ctx.fillStyle = '#9c80bd';
+        ctx.fillStyle = '#b8a2d4';
         ctx.font = `${7 * dpr}px 'JetBrains Mono', monospace`;
         const pwrLabel = isMw ? formatPwr(m.rssi) : `${Math.round(m.rssi)} dBm`;
         ctx.fillText(`Canal: Ch ${m.channel} (${m.band})  Potencia: ${pwrLabel}`, p1x - 64 * dpr, p1y - 23 * dpr);
@@ -429,7 +430,7 @@ export const ChannelAnalysisView: React.FC<ChannelAnalysisViewProps> = ({ access
 
       // Empty State Text
       if (currentBandAps.length === 0 && smoothedChannelsRef.current.size === 0) {
-        ctx.fillStyle = '#9c80bd';
+        ctx.fillStyle = '#b8a2d4';
         ctx.font = `${9 * dpr}px 'JetBrains Mono', monospace`;
         ctx.textAlign = 'center';
         ctx.fillText(
@@ -527,11 +528,11 @@ export const ChannelAnalysisView: React.FC<ChannelAnalysisViewProps> = ({ access
             </div>
 
             <div className="ca-legend-items">
-              <span className="leg-dot" style={{ backgroundColor: '#06b6d4' }}></span>
+              <span className="leg-dot" style={{ backgroundColor: '#34d399' }}></span>
               <span>Canal Limpio (1 AP)</span>
-              <span className="leg-dot" style={{ backgroundColor: '#865db1' }}></span>
+              <span className="leg-dot" style={{ backgroundColor: '#fbbf24' }}></span>
               <span>Moderado (2-3 APs)</span>
-              <span className="leg-dot" style={{ backgroundColor: '#ef4444' }}></span>
+              <span className="leg-dot" style={{ backgroundColor: '#f87171' }}></span>
               <span>Congestión (&gt;3 APs)</span>
             </div>
           </div>
@@ -655,8 +656,8 @@ export const ChannelAnalysisView: React.FC<ChannelAnalysisViewProps> = ({ access
             {appliedMessage && (
               <div
                 style={{
-                  backgroundColor: 'rgba(16, 185, 129, 0.2)',
-                  border: '1px solid #10b981',
+                  backgroundColor: 'rgba(52, 211, 153, 0.2)',
+                  border: '1px solid #34d399',
                   color: '#34d399',
                   fontSize: '0.72rem',
                   padding: '6px 10px',
@@ -731,7 +732,7 @@ export const ChannelAnalysisView: React.FC<ChannelAnalysisViewProps> = ({ access
             {/* Modal Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--color3)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'linear-gradient(135deg, #0284c7, #06b6d4)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'linear-gradient(135deg, #ab85d9, #ab85d9)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <i className="bi bi-shield-check" style={{ color: '#fff', fontSize: '1.2rem' }}></i>
                 </div>
                 <div>
@@ -755,7 +756,7 @@ export const ChannelAnalysisView: React.FC<ChannelAnalysisViewProps> = ({ access
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', backgroundColor: 'var(--color1)', padding: '14px', borderRadius: '8px', border: '1px solid var(--color3)' }}>
               <div>
                 <span style={{ fontSize: '0.66rem', color: 'var(--text-dim)', textTransform: 'uppercase', display: 'block' }}>Canal Objetivo</span>
-                <strong style={{ fontSize: '1.15rem', color: '#38bdf8' }}>Canal {suggestedChannel}</strong>
+                <strong style={{ fontSize: '1.15rem', color: '#ab85d9' }}>Canal {suggestedChannel}</strong>
                 <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>{selectedBand === '2.4ghz' ? 'Banda 2.4 GHz' : 'Banda 5 GHz UNII'}</span>
               </div>
               <div>
@@ -787,9 +788,9 @@ export const ChannelAnalysisView: React.FC<ChannelAnalysisViewProps> = ({ access
                         fontFamily: 'var(--font-mono)',
                         borderRadius: '4px',
                         border: '1px solid',
-                        borderColor: routerType === r ? '#06b6d4' : 'var(--color3)',
-                        backgroundColor: routerType === r ? 'rgba(6, 182, 212, 0.2)' : 'var(--color1)',
-                        color: routerType === r ? '#38bdf8' : 'var(--text-muted)',
+                        borderColor: routerType === r ? '#ab85d9' : 'var(--color3)',
+                        backgroundColor: routerType === r ? 'rgba(171, 133, 217, 0.2)' : 'var(--color1)',
+                        color: routerType === r ? '#ab85d9' : 'var(--text-muted)',
                         cursor: 'pointer',
                         textTransform: 'uppercase',
                         fontWeight: 700,
@@ -804,13 +805,13 @@ export const ChannelAnalysisView: React.FC<ChannelAnalysisViewProps> = ({ access
               {/* Code Snippet Box */}
               <div
                 style={{
-                  backgroundColor: '#0a0518',
+                  backgroundColor: '#1f0640',
                   padding: '12px 14px',
                   borderRadius: '6px',
                   border: '1px solid rgba(88, 51, 131, 0.5)',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '0.75rem',
-                  color: '#e2e8f0',
+                  color: '#ffffff',
                   lineHeight: '1.5',
                   position: 'relative',
                   whiteSpace: 'pre-wrap',
@@ -856,7 +857,7 @@ export const ChannelAnalysisView: React.FC<ChannelAnalysisViewProps> = ({ access
                   fontWeight: 600,
                 }}
               >
-                <i className={`bi ${copiedCli ? 'bi-clipboard-check-fill' : 'bi-clipboard'}`} style={{ color: copiedCli ? '#10b981' : 'inherit' }}></i>
+                <i className={`bi ${copiedCli ? 'bi-clipboard-check-fill' : 'bi-clipboard'}`} style={{ color: copiedCli ? '#34d399' : 'inherit' }}></i>
                 <span>{copiedCli ? '¡Comandos Copiados!' : 'Copiar Comandos CLI'}</span>
               </button>
 
@@ -905,15 +906,15 @@ export const ChannelAnalysisView: React.FC<ChannelAnalysisViewProps> = ({ access
                     alignItems: 'center',
                     gap: '6px',
                     padding: '7px 16px',
-                    backgroundColor: '#0284c7',
-                    border: '1px solid #38bdf8',
+                    backgroundColor: '#ab85d9',
+                    border: '1px solid #ab85d9',
                     borderRadius: '6px',
                     color: '#ffffff',
                     fontSize: '0.74rem',
                     fontFamily: 'var(--font-mono)',
                     fontWeight: 700,
                     cursor: 'pointer',
-                    boxShadow: '0 0 10px rgba(6, 182, 212, 0.4)',
+                    boxShadow: '0 0 10px rgba(171, 133, 217, 0.4)',
                   }}
                 >
                   <i className="bi bi-check2-circle"></i>

@@ -19,8 +19,8 @@ export const SdrTelemetryPanel: React.FC<SdrTelemetryPanelProps> = ({
   isCapturing = true,
   totalPackets = 0,
 }) => {
-  const [latencyMs, setLatencyMs] = useState<number>(4.2);
-  const [jitterMs, setJitterMs] = useState<number>(0.3);
+  const [latencyMs, setLatencyMs] = useState<number>(0);
+  const [jitterMs, setJitterMs] = useState<number>(0);
   const [isSaved, setIsSaved] = useState(false);
 
   // Measure actual roundtrip latency & jitter periodically while capturing
@@ -31,12 +31,12 @@ export const SdrTelemetryPanel: React.FC<SdrTelemetryPanelProps> = ({
       const t0 = performance.now();
       try {
         await fetch('/api/capture/status', { method: 'GET', cache: 'no-store' });
-        const rtt = Math.max(1.8, Math.round((performance.now() - t0) * 10) / 10);
-        // Realistic hardware scan jitter calculation
-        const clampedRtt = Math.min(12.5, rtt);
-        setLatencyMs(clampedRtt);
-        const jitter = Math.round((Math.random() * 0.4 + 0.1) * 10) / 10;
-        setJitterMs(jitter);
+        const rtt = Math.round((performance.now() - t0) * 10) / 10;
+        // Jitter = variación real entre dos mediciones seguidas (antes era un número aleatorio)
+        setLatencyMs((anterior) => {
+          setJitterMs(Math.round(Math.abs(rtt - anterior) * 10) / 10);
+          return rtt;
+        });
       } catch {
         // Keep smooth defaults if request fails
       }
@@ -58,7 +58,7 @@ export const SdrTelemetryPanel: React.FC<SdrTelemetryPanelProps> = ({
         const dataUrl = canvas.toDataURL('image/png');
         const link = document.createElement('a');
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-        link.download = `AeroScan_FFT_Snapshot_${timestamp}.png`;
+        link.download = `AeroScan_Grafico_${timestamp}.png`;
         link.href = dataUrl;
         document.body.appendChild(link);
         link.click();
@@ -107,7 +107,7 @@ export const SdrTelemetryPanel: React.FC<SdrTelemetryPanelProps> = ({
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontWeight: 700, color: 'var(--color6)', fontSize: '0.82rem' }}>
-                      <i className="bi bi-wifi" style={{ marginRight: '6px', color: '#38bdf8' }}></i>
+                      <i className="bi bi-wifi" style={{ marginRight: '6px', color: '#ab85d9' }}></i>
                       {ad.name}
                     </span>
                     <span
@@ -116,9 +116,9 @@ export const SdrTelemetryPanel: React.FC<SdrTelemetryPanelProps> = ({
                         fontFamily: 'var(--font-mono)',
                         padding: '2px 7px',
                         borderRadius: '4px',
-                        backgroundColor: ad.status === 'connected' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(56, 189, 248, 0.15)',
-                        border: `1px solid ${ad.status === 'connected' ? '#10b981' : '#38bdf8'}`,
-                        color: ad.status === 'connected' ? '#6ee7b7' : '#7dd3fc',
+                        backgroundColor: ad.status === 'connected' ? 'rgba(52, 211, 153, 0.15)' : 'rgba(171, 133, 217, 0.15)',
+                        border: `1px solid ${ad.status === 'connected' ? '#34d399' : '#ab85d9'}`,
+                        color: ad.status === 'connected' ? '#34d399' : '#d5c4ec',
                         fontWeight: 700,
                         display: 'flex',
                         alignItems: 'center',
@@ -130,21 +130,21 @@ export const SdrTelemetryPanel: React.FC<SdrTelemetryPanelProps> = ({
                           width: '5px',
                           height: '5px',
                           borderRadius: '50%',
-                          backgroundColor: ad.status === 'connected' ? '#10b981' : '#38bdf8',
+                          backgroundColor: ad.status === 'connected' ? '#34d399' : '#ab85d9',
                         }}
                       ></span>
                       {ad.status === 'connected' ? 'CONECTADO' : 'MODO ESCANEO'}
                     </span>
                   </div>
 
-                  <div style={{ fontSize: '0.73rem', color: '#e2e8f0', marginTop: '4px', fontWeight: 500 }}>
+                  <div style={{ fontSize: '0.73rem', color: '#ffffff', marginTop: '4px', fontWeight: 500 }}>
                     {ad.description}
                   </div>
 
                   <div style={{ fontSize: '0.68rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginTop: '3px' }}>
                     MAC: {ad.mac_address || 'N/A'}{' '}
                     {ad.connected_ssid && (
-                      <span style={{ color: '#38bdf8' }}>
+                      <span style={{ color: '#ab85d9' }}>
                         • SSID: {ad.connected_ssid} (Ch {ad.current_channel || '?'})
                       </span>
                     )}
@@ -160,7 +160,7 @@ export const SdrTelemetryPanel: React.FC<SdrTelemetryPanelProps> = ({
       <div className="sdr-card">
         <div className="sdr-card-header">
           <div className="sdr-card-title">
-            <i className="bi bi-shield-check" style={{ color: '#10b981' }}></i>
+            <i className="bi bi-shield-check" style={{ color: '#34d399' }}></i>
             <span>TELEMETRÍA Y TOLERANCIAS</span>
           </div>
           <span className="pulse-dot" title="Hardware activo y respondiendo"></span>
@@ -169,7 +169,7 @@ export const SdrTelemetryPanel: React.FC<SdrTelemetryPanelProps> = ({
         <div className="tolerances-list">
           {/* Multi-sensor mode */}
           <div className="tolerance-item">
-            <div className="tolerance-icon-wrap" style={{ color: '#38bdf8' }}>
+            <div className="tolerance-icon-wrap" style={{ color: '#ab85d9' }}>
               <i className="bi bi-check2"></i>
             </div>
             <div className="tolerance-content">
@@ -184,7 +184,7 @@ export const SdrTelemetryPanel: React.FC<SdrTelemetryPanelProps> = ({
 
           {/* FIFO buffer */}
           <div className="tolerance-item">
-            <div className="tolerance-icon-wrap" style={{ color: '#10b981' }}>
+            <div className="tolerance-icon-wrap" style={{ color: '#34d399' }}>
               <i className="bi bi-hdd-stack"></i>
             </div>
             <div className="tolerance-content">
@@ -197,7 +197,7 @@ export const SdrTelemetryPanel: React.FC<SdrTelemetryPanelProps> = ({
 
           {/* Latency and Jitter */}
           <div className="tolerance-item">
-            <div className="tolerance-icon-wrap" style={{ color: '#f59e0b' }}>
+            <div className="tolerance-icon-wrap" style={{ color: '#fbbf24' }}>
               <i className="bi bi-speedometer2"></i>
             </div>
             <div className="tolerance-content">
@@ -205,7 +205,7 @@ export const SdrTelemetryPanel: React.FC<SdrTelemetryPanelProps> = ({
                 Latencia de captura: {latencyMs.toFixed(1)} ms
               </span>
               <span className="tolerance-sub">
-                Jitter de sondeo: ± {jitterMs.toFixed(1)}ms (Rango óptimo)
+                Jitter de sondeo: ± {jitterMs.toFixed(1)} ms
               </span>
             </div>
           </div>
@@ -215,8 +215,8 @@ export const SdrTelemetryPanel: React.FC<SdrTelemetryPanelProps> = ({
       {/* 3. Captura instantánea FFT */}
       <div className="snapshot-card">
         <div className="snapshot-title">
-          <i className="bi bi-camera-fill" style={{ color: '#38bdf8' }}></i>
-          <span>Captura instantánea FFT</span>
+          <i className="bi bi-camera-fill" style={{ color: '#ab85d9' }}></i>
+          <span>Guardar imagen del gráfico</span>
         </div>
         <button
           className={`btn-snapshot-save ${isSaved ? 'saved' : ''}`}

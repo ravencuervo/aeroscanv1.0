@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import type { ScannedAP, SpectrumMetrics, SpectrumRecommendations } from '../types/spectrum';
 import './DashboardView.css';
+import { colorSerie } from '../paletaDatos';
 
 interface DashboardViewProps {
   accessPoints: ScannedAP[];
@@ -56,7 +57,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   bandSelectionRef.current = bandSelection;
 
   const fftPhaseRef = useRef<number>(0);
-  const lineOffsetRef = useRef<number>(0);
+  // Últimas 40 lecturas reales de cada red (una por actualización del núcleo, cada 1,5 s)
+  const historialRssiRef = useRef<Map<string, number[]>>(new Map());
+  useEffect(() => {
+    accessPoints.forEach((ap) => {
+      const lista = historialRssiRef.current.get(ap.bssid) ?? [];
+      lista.push(ap.rssi);
+      if (lista.length > 40) lista.shift();
+      historialRssiRef.current.set(ap.bssid, lista);
+    });
+  }, [accessPoints]);
 
   // Render Spectral Occupancy Bell Curves (FFT RF) using REAL Access Points with Smooth LERP
   useEffect(() => {
@@ -109,12 +119,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         ctx.lineTo(w - padRight, y);
         ctx.stroke();
 
-        ctx.fillStyle = '#9c80bd';
+        ctx.fillStyle = '#b8a2d4';
         ctx.fillText(`${lvl} dBm`, padLeft - 6 * dpr, y + 3 * dpr);
       });
 
       // Noise floor line
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.4)';
+      ctx.strokeStyle = 'rgba(248, 113, 113, 0.4)';
       ctx.setLineDash([4 * dpr, 4 * dpr]);
       const noiseY = padTop + plotH * (1 - (-90 - -95) / (-30 - -95));
       ctx.beginPath();
@@ -123,7 +133,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.fillStyle = '#ef4444';
+      ctx.fillStyle = '#f87171';
       ctx.textAlign = 'left';
       ctx.fillText('NOISE FLOOR: -90 dBm', padLeft + 8 * dpr, noiseY - 4 * dpr);
 
@@ -206,10 +216,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           const normCh = (ap.channel - 1) / 13;
           const cxRatio = 0.08 + normCh * 0.36;
           const wRatio = (ap.channel_width || 20) > 20 ? 0.16 : 0.10;
-          let col = '#06b6d4';
-          if (ap.channel === 6) col = '#f43f5e';
-          else if (ap.channel === 1) col = '#10b981';
-          else if (ap.channel === 11) col = '#a855f7';
+          // Canales sin solapamiento 1, 6 y 11 con colores fijos de la paleta de datos
+          // (antes el canal 6 era rojo y el 1 verde, colores reservados para error y éxito)
+          const col = ap.channel === 1 ? colorSerie(0) : ap.channel === 6 ? colorSerie(1) : ap.channel === 11 ? colorSerie(2) : colorSerie(3);
           activeTargets.set(ap.bssid, {
             cx: cxRatio,
             width: wRatio,
@@ -306,7 +315,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         { name: 'Ch 165', r: 0.92 },
       ];
 
-      ctx.fillStyle = '#9c80bd';
+      ctx.fillStyle = '#b8a2d4';
       ctx.font = `${7.5 * dpr}px 'JetBrains Mono', monospace`;
       ctx.textAlign = 'center';
       channels.forEach((c) => {
@@ -323,7 +332,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   // Render RSSI Temporal Line Chart using TOP REAL access points with Smooth LERP
   const topRealAps = useMemo(() => [...accessPoints].sort((a, b) => b.rssi - a.rssi).slice(0, 3), [accessPoints]);
-  const chartColors = ['#06b6d4', '#a855f7', '#f43f5e'];
+  const chartColors = [colorSerie(0), colorSerie(1), colorSerie(2)];
 
   useEffect(() => {
     const canvas = rssiCanvasRef.current;
@@ -334,8 +343,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     let animId: number;
 
     const render = () => {
-      lineOffsetRef.current += 0.03;
-      const offset = lineOffsetRef.current;
       const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
       const targetW = Math.floor(rect.width * dpr);
@@ -369,26 +376,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         ctx.lineTo(w - padRight, y);
         ctx.stroke();
 
-        ctx.fillStyle = '#9c80bd';
+        ctx.fillStyle = '#b8a2d4';
         ctx.font = `${7.5 * dpr}px 'JetBrains Mono', monospace`;
         ctx.textAlign = 'right';
         ctx.fillText(`${lvl}`, w - 6 * dpr, y + 3 * dpr);
       });
 
-      const drawTrendLine = (baseDbm: number, color: string, freq: number, phaseShift: number) => {
+      // Traza las últimas lecturas reales de la red (antes era una onda seno de ±4 dBm).
+      // El último punto se suaviza para que la línea no salte de golpe.
+      const drawTrendLine = (lecturas: number[], actual: number, color: string) => {
+        const valores = [...lecturas.slice(0, -1), actual];
+        const n = Math.max(valores.length, 2);
         ctx.beginPath();
-        const steps = 24;
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const x = padLeft + plotW * t;
-          const wave = Math.sin(t * Math.PI * freq + offset + phaseShift) * 4;
-          const currentDbm = Math.min(-30, Math.max(-95, baseDbm + wave));
-          const norm = (currentDbm - -95) / (-30 - -95);
+        valores.forEach((dbm, i) => {
+          const x = padLeft + plotW * (valores.length === 1 ? 1 : i / (n - 1));
+          const norm = (Math.min(-30, Math.max(-95, dbm)) - -95) / (-30 - -95);
           const y = padTop + plotH * (1 - norm);
-
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
+          if (i === 0) ctx.moveTo(valores.length === 1 ? padLeft : x, y);
+          ctx.lineTo(x, y);
+        });
         ctx.strokeStyle = color;
         ctx.lineWidth = 2 * dpr;
         ctx.stroke();
@@ -400,7 +406,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         const current = smoothedLineRssiRef.current.get(ap.bssid) ?? ap.rssi;
         const next = current + (ap.rssi - current) * 0.07;
         smoothedLineRssiRef.current.set(ap.bssid, next);
-        drawTrendLine(next, chartColors[idx % chartColors.length], 1.5 + idx * 0.5, idx * 1.5);
+        drawTrendLine(historialRssiRef.current.get(ap.bssid) ?? [ap.rssi], next, chartColors[idx]);
       });
 
       animId = requestAnimationFrame(render);
@@ -413,16 +419,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   // Real mapped Access Points for the table
   const realApsTable = accessPoints.map((ap) => {
     let state = 'EXCELENTE';
-    let stateColor = '#10b981';
+    let stateColor = '#34d399';
     if (ap.rssi < -80) {
       state = 'DÉBIL';
-      stateColor = '#94a3b8';
+      stateColor = '#b8a2d4';
     } else if (ap.rssi < -70) {
       state = 'MODERADO';
-      stateColor = '#f59e0b';
+      stateColor = '#fbbf24';
     } else if (ap.rssi < -60) {
       state = 'BUENO';
-      stateColor = '#38bdf8';
+      stateColor = '#ab85d9';
     }
     return {
       ssid: ap.ssid || '<Oculta>',
@@ -521,7 +527,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="dash-chart-header">
             <div className="dash-chart-title">
               <span className="chart-dot-pulse"></span>
-              <span>Ocupación Espectral por Canal (FFT RF en Vivo)</span>
+              <span>Ocupación espectral por canal (en vivo)</span>
             </div>
             <div className="dash-chart-toggles">
               <span
