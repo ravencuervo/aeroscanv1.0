@@ -1,4 +1,4 @@
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, List, Optional, Tuple
 from app.core.config import NON_OVERLAPPING_CHANNELS_24
 
 class SpectrumOptimizer:
