@@ -8,7 +8,6 @@ interface HeaderBarProps {
   isLive: boolean;
   isCapturing?: boolean;
   activeTab?: string;
-  onLogout: () => void;
   onNavigate?: (tab: string) => void;
 }
 
@@ -18,7 +17,6 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   isLive,
   isCapturing = true,
   activeTab = 'live',
-  onLogout,
   onNavigate,
 }) => {
 
@@ -130,16 +128,6 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             <span className="header-user-name">{user.full_name || user.username}</span>
           </div>
         )}
-
-        {/* User Requested: Boton de Cerrar Sesión en el panel */}
-        <button
-          className="header-logout-btn"
-          onClick={onLogout}
-          title="Cerrar sesión del sistema"
-        >
-          <i className="bi bi-box-arrow-right"></i>
-          <span>Cerrar Sesión</span>
-        </button>
       </div>
 
     </header>

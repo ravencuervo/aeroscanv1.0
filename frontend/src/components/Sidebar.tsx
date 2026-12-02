@@ -42,20 +42,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <div className="sidebar-title-h1">AeroScan</div>
-                <span
-                  style={{
-                    fontSize: '0.6rem',
-                    fontFamily: 'var(--font-mono)',
-                    padding: '1px 5px',
-                    borderRadius: '4px',
-                    backgroundColor: 'rgba(171, 133, 217, 0.2)',
-                    border: '1px solid #ab85d9',
-                    color: '#d5c4ec',
-                    fontWeight: 700,
-                  }}
-                >
-                  v1.0.0
-                </span>
               </div>
               <div className="sidebar-title-sub">WiFi Spectrum Analytics • UNA Puno</div>
             </div>

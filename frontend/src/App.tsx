@@ -317,7 +317,6 @@ export const App: React.FC = () => {
             isLive={isLive}
             isCapturing={isCapturing}
             activeTab={activeNav}
-            onLogout={handleLogout}
             onNavigate={setActiveNav}
                       />
 
