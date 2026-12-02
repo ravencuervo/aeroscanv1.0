@@ -56,21 +56,21 @@
 }
 
 .tag-green {
-  border: 1px solid #10b981;
+  border: 1px solid #34d399;
   color: #34d399;
-  background-color: rgba(16, 185, 129, 0.12);
+  background-color: rgba(52, 211, 153, 0.12);
 }
 
 .tag-amber {
-  border: 1px solid #f59e0b;
+  border: 1px solid #fbbf24;
   color: #fbbf24;
-  background-color: rgba(245, 158, 11, 0.12);
+  background-color: rgba(251, 191, 36, 0.12);
 }
 
 .tag-red {
-  border: 1px solid #ef4444;
+  border: 1px solid #f87171;
   color: #f87171;
-  background-color: rgba(239, 68, 68, 0.12);
+  background-color: rgba(248, 113, 113, 0.12);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -116,7 +116,7 @@
 
 .dash-kpi-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  background: linear-gradient(90deg, #fbbf24, #fbbf24);
   border-radius: 3px;
 }
 
@@ -165,8 +165,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: #10b981;
-  box-shadow: 0 0 6px #10b981;
+  background-color: #34d399;
+  box-shadow: 0 0 6px #34d399;
 }
 
 .dash-chart-toggles {
@@ -419,7 +419,7 @@
 }
 
 .recom-item.recom-alert {
-  border-color: rgba(239, 68, 68, 0.4);
+  border-color: rgba(248, 113, 113, 0.4);
 }
 
 .recom-title-row {
@@ -472,9 +472,9 @@
 }
 
 .btn-recom-locate {
-  background-color: rgba(239, 68, 68, 0.2);
-  border: 1px solid #ef4444;
-  color: #fca5a5;
+  background-color: rgba(248, 113, 113, 0.2);
+  border: 1px solid #f87171;
+  color: #f87171;
   padding: 2px 8px;
   border-radius: 4px;
   font-size: 0.62rem;
@@ -485,7 +485,7 @@
 }
 
 .btn-recom-locate:hover {
-  background-color: #ef4444;
+  background-color: #f87171;
   color: #ffffff;
 }
 

@@ -174,10 +174,10 @@
 }
 
 .btn-snapshot-save.saved {
-  background-color: #10b981 !important;
-  border-color: #10b981 !important;
+  background-color: #34d399 !important;
+  border-color: #34d399 !important;
   color: #ffffff !important;
-  box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.45);
 }
 
 /* Interactive Adapter Card */
@@ -196,18 +196,18 @@
 }
 
 .adapter-card-item.selected {
-  border-color: #38bdf8;
-  background-color: rgba(56, 189, 248, 0.08);
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.18);
+  border-color: #ab85d9;
+  background-color: rgba(171, 133, 217, 0.08);
+  box-shadow: 0 0 10px rgba(171, 133, 217, 0.18);
 }
 
 .pulse-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: #10b981;
+  background-color: #34d399;
   display: inline-block;
-  box-shadow: 0 0 6px #10b981;
+  box-shadow: 0 0 6px #34d399;
   animation: sdrPulse 1.8s infinite;
 }
 

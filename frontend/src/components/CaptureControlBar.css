@@ -78,8 +78,8 @@
 }
 
 .adapter-select-control option {
-  background-color: #130924;
-  color: #f1f5f9;
+  background-color: #1f0640;
+  color: #ffffff;
   padding: 6px;
 }
 
@@ -207,9 +207,9 @@
 }
 
 .btn-tactical-stop {
-  background-color: rgba(239, 68, 68, 0.15);
-  border: 1px solid #ef4444;
-  color: #fca5a5;
+  background-color: rgba(248, 113, 113, 0.15);
+  border: 1px solid #f87171;
+  color: #f87171;
   padding: 6px 14px;
   border-radius: 6px;
   font-size: 0.74rem;
@@ -223,27 +223,27 @@
 }
 
 .btn-tactical-stop:hover {
-  background-color: #ef4444;
+  background-color: #f87171;
   color: #ffffff;
 }
 
 .btn-tactical-start {
-  background-color: rgba(16, 185, 129, 0.18) !important;
-  border: 1px solid #10b981 !important;
-  color: #6ee7b7 !important;
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+  background-color: rgba(52, 211, 153, 0.18) !important;
+  border: 1px solid #34d399 !important;
+  color: #34d399 !important;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.25);
 }
 
 .btn-tactical-start:hover {
-  background-color: #10b981 !important;
+  background-color: #34d399 !important;
   color: #ffffff !important;
-  box-shadow: 0 0 16px rgba(16, 185, 129, 0.5);
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.5);
 }
 
 .btn-tactical-pause {
-  background-color: rgba(245, 158, 11, 0.15);
-  border: 1px solid #f59e0b;
-  color: #fde68a;
+  background-color: rgba(251, 191, 36, 0.15);
+  border: 1px solid #fbbf24;
+  color: #fbbf24;
   padding: 6px 14px;
   border-radius: 6px;
   font-size: 0.74rem;
@@ -257,14 +257,14 @@
 }
 
 .btn-tactical-pause:hover {
-  background-color: #f59e0b;
+  background-color: #fbbf24;
   color: #ffffff;
 }
 
 .btn-tactical-pause.active-paused {
-  background-color: #f59e0b;
-  color: #1a0826;
-  border-color: #fde68a;
+  background-color: #fbbf24;
+  color: #1f0640;
+  border-color: #fbbf24;
 }
 
 .btn-tactical-export {
