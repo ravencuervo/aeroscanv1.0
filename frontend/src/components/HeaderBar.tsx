@@ -21,7 +21,6 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   onLogout,
   onNavigate,
 }) => {
-  const [showNotifications, setShowNotifications] = React.useState(false);
 
   const getBreadcrumbTitle = () => {
     switch (activeTab) {
@@ -99,11 +98,6 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         <div className="header-breadcrumb-title">
           {getBreadcrumbTitle()}
         </div>
-
-        <div className="header-hardware-live-tag">
-          <i className="bi bi-hdd-network"></i>
-          <span>HARDWARE REAL CONECTADO</span>
-        </div>
       </div>
 
       <div className="header-right-actions">
@@ -115,42 +109,10 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             }}
           ></span>
           <span>
-            SDR: {engineType.toUpperCase()}{' '}
+            MOTOR: {engineType.toUpperCase()}{' '}
             {!isLive ? 'Sincronizando...' : isCapturing ? 'En Captura' : 'Detenido'}
           </span>
         </div>
-
-        <div className="header-fft-badge">
-          <span>60 FPS FFT</span>
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-            padding: '4px 8px',
-            backgroundColor: 'rgba(171, 133, 217, 0.12)',
-            border: '1px solid rgba(171, 133, 217, 0.35)',
-            borderRadius: '6px',
-            color: '#d5c4ec',
-            fontSize: '0.68rem',
-            fontFamily: 'var(--font-mono)',
-            fontWeight: 700,
-          }}
-          title="AeroScan Versión 1.0.0 — Facultad de Ingeniería Estadística e Informática (UNA Puno)"
-        >
-          <i className="bi bi-patch-check-fill" style={{ color: '#ab85d9' }}></i>
-          <span>v1.0.0</span>
-        </div>
-
-        <button
-          className="header-icon-btn"
-          title="Notificaciones del sistema"
-          onClick={() => setShowNotifications(!showNotifications)}
-        >
-          <i className="bi bi-bell"></i>
-        </button>
 
         <button
           className="header-icon-btn"
@@ -180,46 +142,6 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         </button>
       </div>
 
-      {showNotifications && (
-        <div
-          style={{
-            position: 'absolute',
-            top: '55px',
-            right: '20px',
-            width: '320px',
-            backgroundColor: 'var(--color2)',
-            border: '1px solid var(--color4)',
-            borderRadius: '8px',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
-            zIndex: 1000,
-            padding: '12px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(88, 51, 131, 0.3)', paddingBottom: '6px' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--color6)' }}>
-              <i className="bi bi-bell-fill" style={{ marginRight: '6px', color: '#865db1' }}></i>
-              Notificaciones del Sistema
-            </span>
-            <button
-              onClick={() => setShowNotifications(false)}
-              style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
-            >
-              <i className="bi bi-x-lg"></i>
-            </button>
-          </div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div style={{ padding: '6px', backgroundColor: 'var(--color1)', borderRadius: '4px', borderLeft: '3px solid #10b981' }}>
-              <strong style={{ color: 'var(--color6)' }}>Hardware Sincronizado:</strong> Transceptores Wi-Fi operando en tiempo real.
-            </div>
-            <div style={{ padding: '6px', backgroundColor: 'var(--color1)', borderRadius: '4px', borderLeft: '3px solid #ab85d9' }}>
-              <strong style={{ color: 'var(--color6)' }}>Base de Datos Activa:</strong> Grabación de tramas en SQLite WAL activa.
-            </div>
-          </div>
-        </div>
-      )}
     </header>
   );
 };

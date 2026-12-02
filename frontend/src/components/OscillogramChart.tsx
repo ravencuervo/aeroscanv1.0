@@ -133,20 +133,20 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
     }
   };
 
-  // Sample Rate animation speed & FFT resolution text
+  // Velocidad de animación según el intervalo de muestreo
   const getSampleRateProps = (rate: string) => {
     switch (rate) {
       case '100 ms':
-        return { phaseDelta: 0.075, fftLabel: 'FFT RESOLUTION: 0.05 dBm (10 Hz High-Speed)' };
+        return { phaseDelta: 0.075 };
       case '250 ms':
-        return { phaseDelta: 0.055, fftLabel: 'FFT RESOLUTION: 0.08 dBm (4 Hz Fast)' };
+        return { phaseDelta: 0.055 };
       case '1000 ms':
-        return { phaseDelta: 0.02, fftLabel: 'FFT RESOLUTION: 0.2 dBm (1 Hz Standard)' };
+        return { phaseDelta: 0.02 };
       case '2000 ms':
-        return { phaseDelta: 0.012, fftLabel: 'FFT RESOLUTION: 0.5 dBm (0.5 Hz Low-Power)' };
+        return { phaseDelta: 0.012 };
       case '500 ms':
       default:
-        return { phaseDelta: 0.035, fftLabel: 'FFT RESOLUTION: 0.1 dBm (2 Hz Normal)' };
+        return { phaseDelta: 0.035 };
     }
   };
 
@@ -564,7 +564,6 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
     };
   }, [accessPoints, selectedSSID, selectedMetric]);
 
-  const { fftLabel } = getSampleRateProps(sampleRate);
   const metricScale = getMetricScale();
 
   return (
@@ -576,7 +575,6 @@ export const OscillogramChart: React.FC<OscillogramChartProps> = ({ accessPoints
           <span className="oscillogram-title-txt">
             Oscilograma Temporal de Densidad de Señal
           </span>
-          <span className="oscillogram-fft-res">{fftLabel}</span>
         </div>
 
         <div className="oscillogram-view-tabs">

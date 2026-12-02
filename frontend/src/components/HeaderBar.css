@@ -35,25 +35,7 @@
   font-weight: 500;
 }
 
-.header-hardware-live-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: var(--color6);
-  font-size: 0.68rem;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 4px;
-  letter-spacing: 0.04em;
-}
 
-.header-hardware-live-tag i {
-  color: inherit;
-  font-size: 0.85rem;
-}
 
 .header-right-actions {
   display: flex;
@@ -82,15 +64,6 @@
   box-shadow: 0 0 6px #10b981;
 }
 
-.header-fft-badge {
-  background-color: var(--color1);
-  border: 1px solid var(--color3);
-  border-radius: 6px;
-  padding: 4px 10px;
-  font-size: 0.7rem;
-  font-family: var(--font-mono);
-  color: var(--text-muted);
-}
 
 .header-icon-btn {
   background-color: var(--color1);

@@ -72,7 +72,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               ></span>{' '}
               MOTOR RF: {isCapturing ? 'ACTIVO' : 'DETENIDO'}
             </span>
-            <span>40MHz FFT</span>
           </div>
         </div>
 

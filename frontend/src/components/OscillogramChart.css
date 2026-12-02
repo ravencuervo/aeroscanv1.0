@@ -43,12 +43,6 @@
   color: var(--color6);
 }
 
-.oscillogram-fft-res {
-  font-size: 0.68rem;
-  font-family: var(--font-mono);
-  color: var(--text-dim);
-  text-transform: uppercase;
-}
 
 .oscillogram-view-tabs {
   display: flex;
