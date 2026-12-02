@@ -35,11 +35,11 @@ export const ChannelSweepStrip: React.FC<ChannelSweepStripProps> = ({ accessPoin
   const getChannelColor = (status: 'clear' | 'moderate' | 'high') => {
     switch (status) {
       case 'clear':
-        return '#10b981'; // Green
+        return '#34d399'; // Green
       case 'moderate':
-        return '#f59e0b'; // Amber
+        return '#fbbf24'; // Amber
       case 'high':
-        return '#ef4444'; // Red
+        return '#f87171'; // Red
     }
   };
 
@@ -59,9 +59,9 @@ export const ChannelSweepStrip: React.FC<ChannelSweepStripProps> = ({ accessPoin
         <div
           className="sweep-active-badge"
           style={{
-            borderColor: isCapturing ? 'var(--color5)' : '#f59e0b',
-            color: isCapturing ? 'var(--color6)' : '#fde68a',
-            backgroundColor: isCapturing ? 'var(--color1)' : 'rgba(245, 158, 11, 0.15)',
+            borderColor: isCapturing ? 'var(--color5)' : '#fbbf24',
+            color: isCapturing ? 'var(--color6)' : '#fbbf24',
+            backgroundColor: isCapturing ? 'var(--color1)' : 'rgba(251, 191, 36, 0.15)',
           }}
         >
           <span>
@@ -73,7 +73,7 @@ export const ChannelSweepStrip: React.FC<ChannelSweepStripProps> = ({ accessPoin
           <div className="sweep-legend-item">
             <span
               className="sweep-legend-dot"
-              style={{ backgroundColor: '#10b981' }}
+              style={{ backgroundColor: '#34d399' }}
             ></span>
             <span>CANAL DESPEJADO</span>
           </div>
@@ -81,7 +81,7 @@ export const ChannelSweepStrip: React.FC<ChannelSweepStripProps> = ({ accessPoin
           <div className="sweep-legend-item">
             <span
               className="sweep-legend-dot"
-              style={{ backgroundColor: '#f59e0b' }}
+              style={{ backgroundColor: '#fbbf24' }}
             ></span>
             <span>CONGESTIÓN MODERADA</span>
           </div>
@@ -89,7 +89,7 @@ export const ChannelSweepStrip: React.FC<ChannelSweepStripProps> = ({ accessPoin
           <div className="sweep-legend-item">
             <span
               className="sweep-legend-dot"
-              style={{ backgroundColor: '#ef4444' }}
+              style={{ backgroundColor: '#f87171' }}
             ></span>
             <span>ALTA INTERFERENCIA</span>
           </div>
@@ -120,8 +120,8 @@ export const ChannelSweepStrip: React.FC<ChannelSweepStripProps> = ({ accessPoin
               className={`channel-cell ${isStrongest ? 'active-channel' : ''}`}
               style={{
                 cursor: 'pointer',
-                outline: isSelected ? '2px solid #38bdf8' : 'none',
-                backgroundColor: isSelected ? 'rgba(56, 189, 248, 0.12)' : undefined,
+                outline: isSelected ? '2px solid #ab85d9' : 'none',
+                backgroundColor: isSelected ? 'rgba(171, 133, 217, 0.12)' : undefined,
               }}
               onClick={() => setSelectedCh(isSelected ? null : item.ch)}
               title={`Haz clic para ver los ${apCount} APs detectados en Canal ${item.ch}`}
@@ -161,14 +161,14 @@ export const ChannelSweepStrip: React.FC<ChannelSweepStripProps> = ({ accessPoin
           style={{
             marginTop: '10px',
             backgroundColor: 'var(--color1)',
-            border: '1px solid #38bdf8',
+            border: '1px solid #ab85d9',
             borderRadius: '6px',
             padding: '10px 14px',
             fontSize: '0.74rem',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <span style={{ fontWeight: 700, color: '#38bdf8' }}>
+            <span style={{ fontWeight: 700, color: '#ab85d9' }}>
               <i className="bi bi-broadcast" style={{ marginRight: '6px' }}></i>
               Canal Ch {selectedCh} — {selectedAps.length} {selectedAps.length === 1 ? 'Red Detectada' : 'Redes Detectadas en este canal'}
             </span>
@@ -197,13 +197,13 @@ export const ChannelSweepStrip: React.FC<ChannelSweepStripProps> = ({ accessPoin
                   }}
                 >
                   <strong style={{ color: '#fff' }}>{ap.ssid || '<Oculta>'}</strong>
-                  <span style={{ color: '#9c80bd', fontFamily: 'monospace', fontSize: '0.68rem' }}>{ap.bssid}</span>
+                  <span style={{ color: '#b8a2d4', fontFamily: 'monospace', fontSize: '0.68rem' }}>{ap.bssid}</span>
                   <div style={{ display: 'flex', gap: '8px', marginTop: '2px' }}>
-                    <span style={{ color: ap.rssi >= -65 ? '#10b981' : ap.rssi >= -80 ? '#f59e0b' : '#ef4444', fontWeight: 700 }}>
+                    <span style={{ color: ap.rssi >= -65 ? '#34d399' : ap.rssi >= -80 ? '#fbbf24' : '#f87171', fontWeight: 700 }}>
                       {ap.rssi} dBm
                     </span>
                     <span style={{ color: 'var(--text-dim)' }}>{ap.security}</span>
-                    <span style={{ color: '#38bdf8' }}>{ap.vendor}</span>
+                    <span style={{ color: '#ab85d9' }}>{ap.vendor}</span>
                   </div>
                 </div>
               ))}

@@ -17,7 +17,7 @@ export const DaemonNoticeBanner: React.FC<DaemonNoticeBannerProps> = ({
   return (
     <div className="daemon-notice-strip">
       <div className="daemon-notice-left">
-        <i className={`bi ${isCapturing ? 'bi-broadcast-pin' : 'bi-pause-circle-fill'}`} style={{ color: isCapturing ? '#10b981' : '#f59e0b' }}></i>
+        <i className={`bi ${isCapturing ? 'bi-broadcast-pin' : 'bi-pause-circle-fill'}`} style={{ color: isCapturing ? '#34d399' : '#fbbf24' }}></i>
         <span>
           {!isLive
             ? 'Inicializando enlace con los adaptadores físicos de radio. Sincronizando con el servicio en puerto 8765...'
@@ -31,8 +31,8 @@ export const DaemonNoticeBanner: React.FC<DaemonNoticeBannerProps> = ({
         <span
           className="daemon-badge"
           style={{
-            borderColor: isCapturing ? '#10b981' : '#f59e0b',
-            color: isCapturing ? '#6ee7b7' : '#fde68a',
+            borderColor: isCapturing ? '#34d399' : '#fbbf24',
+            color: isCapturing ? '#34d399' : '#fbbf24',
           }}
         >
           DAEMON: {isLive ? (isCapturing ? 'ACTIVO' : 'EN ESPERA') : 'OFFLINE'}
@@ -42,9 +42,9 @@ export const DaemonNoticeBanner: React.FC<DaemonNoticeBannerProps> = ({
             className="daemon-action-btn"
             onClick={onToggleCapture}
             style={{
-              backgroundColor: isCapturing ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.2)',
-              borderColor: isCapturing ? '#ef4444' : '#10b981',
-              color: isCapturing ? '#fca5a5' : '#6ee7b7',
+              backgroundColor: isCapturing ? 'rgba(248, 113, 113, 0.2)' : 'rgba(52, 211, 153, 0.2)',
+              borderColor: isCapturing ? '#f87171' : '#34d399',
+              color: isCapturing ? '#f87171' : '#34d399',
               cursor: 'pointer',
             }}
           >
